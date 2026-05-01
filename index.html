@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grammar Quest — show＋人＋物／that節</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0f0e1a;--surface:#1a1830;--surface2:#231f3a;
+    --accent:#00c9a7;--accent2:#fc5c7d;--accent3:#7c5cfc;
+    --green:#2ed573;--red:#ff4757;--text:#f0eeff;--muted:#8b7eb8;
+    --border:rgba(0,201,167,0.25);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Nunito','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(1px 1px at 20% 30%,rgba(255,255,255,0.4) 0%,transparent 100%),
+      radial-gradient(1px 1px at 80% 10%,rgba(255,255,255,0.3) 0%,transparent 100%),
+      radial-gradient(1.5px 1.5px at 50% 60%,rgba(255,255,255,0.25) 0%,transparent 100%),
+      radial-gradient(1px 1px at 10% 80%,rgba(255,255,255,0.35) 0%,transparent 100%),
+      radial-gradient(2px 2px at 75% 45%,rgba(0,201,167,0.35) 0%,transparent 100%);}
+  .app{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:1.5rem 1.25rem 3rem;min-height:100vh;display:flex;flex-direction:column;}
+  .header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;}
+  .logo{font-size:13px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:8px;}
+  .lives{display:flex;gap:6px;}
+  .heart{font-size:20px;transition:transform 0.3s;}
+  .heart.lost{filter:grayscale(1);opacity:0.3;transform:scale(0.8);}
+
+  .score-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.5rem;}
+  .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;text-align:center;}
+  .stat-label{font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:4px;}
+  .stat-value{font-size:24px;font-weight:900;}
+  .stat-value.accent{color:var(--accent);}
+  .stat-value.gold{color:#f9ca24;}
+  .stat-value.green{color:var(--green);}
+
+  .progress-wrap{margin-bottom:1.75rem;}
+  .progress-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px;}
+  .progress-bg{height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;}
+  .progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width 0.5s cubic-bezier(.4,0,.2,1);}
+
+  .question-card{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:1.75rem 1.5rem;margin-bottom:1.25rem;animation:cardIn 0.35s cubic-bezier(.4,0,.2,1);}
+  @keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+  .q-type{font-size:11px;font-weight:800;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;}
+  .q-text{font-size:18px;font-weight:700;line-height:1.65;color:var(--text);margin-bottom:10px;}
+  .blank{display:inline-block;border-bottom:3px solid var(--accent);min-width:120px;text-align:center;color:var(--accent);padding:0 6px;animation:pulse-blank 1.6s ease-in-out infinite;}
+  @keyframes pulse-blank{0%,100%{border-color:var(--accent)}50%{border-color:var(--accent2)}}
+  .q-hint{font-size:13px;color:var(--muted);background:var(--surface2);border-radius:8px;padding:8px 12px;margin-top:10px;display:flex;align-items:center;gap:6px;}
+  .q-hint::before{content:'💡';font-size:14px;}
+  .q-formula{font-size:12px;background:rgba(0,201,167,0.1);border:1px solid rgba(0,201,167,0.3);border-radius:8px;padding:6px 12px;margin-top:8px;color:var(--accent);font-weight:800;letter-spacing:0.05em;}
+
+  .options{display:flex;flex-direction:column;gap:10px;margin-bottom:1.25rem;}
+  .option-btn{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:14px 18px;text-align:left;cursor:pointer;font-size:15px;font-weight:700;color:var(--text);font-family:'Nunito',sans-serif;transition:border-color 0.15s,background 0.15s,transform 0.12s;display:flex;align-items:center;gap:14px;animation:optIn 0.3s cubic-bezier(.4,0,.2,1) both;}
+  .option-btn:nth-child(1){animation-delay:0.05s}.option-btn:nth-child(2){animation-delay:0.1s}
+  .option-btn:nth-child(3){animation-delay:0.15s}.option-btn:nth-child(4){animation-delay:0.2s}
+  @keyframes optIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}
+  .option-btn:hover:not(:disabled){border-color:var(--accent);background:var(--surface2);transform:translateX(4px);}
+  .option-letter{width:28px;height:28px;border-radius:8px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:var(--muted);flex-shrink:0;transition:background 0.15s,color 0.15s;}
+  .option-btn:hover:not(:disabled) .option-letter{background:var(--accent);color:#fff;}
+  .option-btn.correct{background:rgba(46,213,115,0.12);border-color:var(--green);}
+  .option-btn.correct .option-letter{background:var(--green);color:#fff;}
+  .option-btn.wrong{background:rgba(255,71,87,0.12);border-color:var(--red);}
+  .option-btn.wrong .option-letter{background:var(--red);color:#fff;}
+  .option-btn:disabled{cursor:default;}
+  .check-icon{margin-left:auto;font-size:18px;}
+
+  .feedback{border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.7;animation:fbIn 0.25s ease;margin-bottom:1rem;}
+  @keyframes fbIn{from{opacity:0;transform:scale(0.97)}to{opacity:1;transform:scale(1)}}
+  .feedback.correct{background:rgba(46,213,115,0.12);border:1px solid rgba(46,213,115,0.4);}
+  .feedback.wrong{background:rgba(255,71,87,0.12);border:1px solid rgba(255,71,87,0.4);}
+  .feedback-head{font-weight:800;font-size:15px;margin-bottom:6px;}
+  .feedback.correct .feedback-head{color:var(--green);}
+  .feedback.wrong .feedback-head{color:var(--red);}
+  .feedback-full{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);font-size:13px;color:#b0a8d0;}
+
+  .points-burst{position:fixed;pointer-events:none;z-index:999;font-size:24px;font-weight:900;color:#f9ca24;animation:burstUp 0.8s ease forwards;}
+  @keyframes burstUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-60px) scale(1.3)}}
+
+  .next-btn{width:100%;padding:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:16px;color:#fff;font-size:16px;font-weight:800;font-family:'Nunito',sans-serif;cursor:pointer;letter-spacing:0.04em;transition:transform 0.12s,opacity 0.12s;box-shadow:0 4px 24px rgba(0,201,167,0.35);}
+  .next-btn:hover{transform:translateY(-2px);opacity:0.92;}
+
+  .screen{animation:fadeIn 0.4s ease;}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+  /* TITLE */
+  .title-screen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1rem;}
+  .title-planet{width:120px;height:120px;background:conic-gradient(from 180deg,var(--accent),var(--accent2),var(--accent3),var(--accent));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:52px;box-shadow:0 0 40px rgba(0,201,167,0.5),0 0 80px rgba(252,92,125,0.25);animation:spin 8s linear infinite,bobble 3s ease-in-out infinite;}
+  @keyframes spin{to{filter:hue-rotate(360deg)}}
+  @keyframes bobble{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .title-game{font-size:13px;font-weight:800;letter-spacing:0.2em;color:var(--accent);text-transform:uppercase;}
+  .title-main{font-size:28px;font-weight:900;line-height:1.2;}
+  .title-formula{background:rgba(0,201,167,0.1);border:1.5px solid rgba(0,201,167,0.35);border-radius:14px;padding:14px 20px;width:100%;}
+  .formula-title{font-size:11px;text-transform:uppercase;letter-spacing:0.15em;color:var(--muted);margin-bottom:6px;}
+  .formula-body{font-size:18px;font-weight:900;color:var(--accent);letter-spacing:0.05em;}
+  .formula-body span{color:var(--accent2);}
+  .formula-desc{font-size:13px;color:var(--muted);margin-top:6px;}
+  .title-sub{font-size:13px;color:var(--muted);line-height:1.6;}
+  .section-label{font-size:11px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);width:100%;text-align:left;}
+
+  .level-grid{display:flex;flex-direction:column;gap:10px;width:100%;}
+  .level-btn{width:100%;padding:14px 16px;border-radius:16px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:14px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer;display:flex;align-items:center;gap:14px;transition:border-color 0.15s,background 0.15s,transform 0.12s;text-align:left;}
+  .level-btn:hover,.level-btn.active{border-color:var(--accent);background:var(--surface2);transform:translateX(4px);}
+  .level-icon{font-size:26px;flex-shrink:0;}
+  .level-info{flex:1;}
+  .level-name{font-size:15px;font-weight:800;margin-bottom:2px;}
+  .level-desc{font-size:12px;color:var(--muted);}
+  .level-best{font-size:12px;font-weight:800;color:#f9ca24;white-space:nowrap;}
+
+  .difficulty-row{display:flex;gap:10px;width:100%;}
+  .diff-btn{flex:1;padding:10px 8px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);color:var(--muted);font-size:12px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer;transition:all 0.15s;display:flex;flex-direction:column;align-items:center;gap:4px;}
+  .diff-btn:hover,.diff-btn.active{border-color:var(--accent);color:var(--text);background:var(--surface2);}
+  .diff-btn .diff-icon{font-size:18px;}
+  .start-btn{width:100%;padding:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:18px;color:#fff;font-size:17px;font-weight:900;font-family:'Nunito',sans-serif;cursor:pointer;letter-spacing:0.06em;box-shadow:0 6px 30px rgba(0,201,167,0.45);transition:transform 0.12s,box-shadow 0.12s;}
+  .start-btn:hover{transform:translateY(-3px);box-shadow:0 10px 40px rgba(0,201,167,0.55);}
+
+  /* RESULT */
+  .result-screen{display:flex;flex-direction:column;align-items:center;gap:1.25rem;}
+  .result-trophy{font-size:80px;line-height:1;animation:trophyIn 0.6s cubic-bezier(.34,1.56,.64,1);}
+  @keyframes trophyIn{from{transform:scale(0) rotate(-20deg)}to{transform:scale(1) rotate(0)}}
+  .result-grade{font-size:52px;font-weight:900;}
+  .result-msg{font-size:15px;color:var(--muted);text-align:center;line-height:1.6;white-space:pre-line;}
+  .result-stats{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:1.25rem;}
+  .result-stat-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:14px;}
+  .result-stat-row:last-child{border-bottom:none;}
+  .result-stat-label{color:var(--muted);}
+  .result-stat-val{font-weight:800;font-size:16px;}
+  .detail-list{width:100%;display:flex;flex-direction:column;gap:8px;}
+  .detail-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;display:flex;align-items:flex-start;gap:12px;font-size:13px;}
+  .detail-mark{font-size:18px;flex-shrink:0;margin-top:1px;}
+  .detail-info{flex:1;}
+  .detail-q{color:var(--muted);}
+  .detail-ans{font-weight:800;color:var(--text);margin-top:3px;}
+  .result-actions{display:flex;flex-direction:column;gap:10px;width:100%;}
+  .retry-btn{width:100%;padding:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:16px;color:#fff;font-size:16px;font-weight:800;font-family:'Nunito',sans-serif;cursor:pointer;box-shadow:0 4px 24px rgba(0,201,167,0.35);transition:transform 0.12s;}
+  .retry-btn:hover{transform:translateY(-2px);}
+  .home-btn{width:100%;padding:14px;background:transparent;border:1.5px solid var(--border);border-radius:16px;color:var(--muted);font-size:15px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer;transition:border-color 0.15s,color 0.15s;}
+  .home-btn:hover{border-color:var(--accent);color:var(--text);}
+
+  .gameover-screen{display:flex;flex-direction:column;align-items:center;gap:1rem;text-align:center;}
+  .gameover-emoji{font-size:80px;animation:shake 0.5s ease;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+  .streak-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(249,202,36,0.15);border:1px solid rgba(249,202,36,0.4);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:800;color:#f9ca24;}
+  .hidden{display:none!important;}
+  @media(max-width:400px){.q-text{font-size:15px}.title-main{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TITLE -->
+  <div id="titleScreen" class="screen">
+    <div class="header"><div class="logo">🌟 GrammarQuest</div></div>
+    <div class="title-screen">
+      <div class="title-planet">👁️</div>
+      <div>
+        <div class="title-game">Grammar Quest</div>
+        <div class="title-main">show の使い方<br>マスター</div>
+      </div>
+      <div class="title-formula">
+        <div class="formula-title">学習する文型</div>
+        <div class="formula-body">show <span>＋ 人 ＋ 物</span></div>
+        <div class="formula-desc">「（人）に（物）を見せる・教える」<br>例: show me the way / show him a photo</div>
+      </div>
+      <div class="title-formula" style="margin-top:-0.25rem;">
+        <div class="formula-title">学習する文型②</div>
+        <div class="formula-body">show <span>＋ 人 ＋ that節</span></div>
+        <div class="formula-desc">「（人）に〜だということを示す」<br>例: show her that he cared</div>
+      </div>
+      <div class="title-sub">レベルを選んで10問チャレンジ！<br>20問プールからランダム出題 🎲</div>
+      <div class="section-label">レベルを選ぼう</div>
+      <div class="level-grid" id="levelGrid"></div>
+      <div class="section-label" style="margin-top:0.25rem">ライフ数</div>
+      <div class="difficulty-row">
+        <button class="diff-btn active" id="d3" onclick="setLives(3)"><span class="diff-icon">❤️❤️❤️</span>かんたん</button>
+        <button class="diff-btn" id="d2" onclick="setLives(2)"><span class="diff-icon">❤️❤️</span>ふつう</button>
+        <button class="diff-btn" id="d1" onclick="setLives(1)"><span class="diff-icon">❤️</span>むずかしい</button>
+      </div>
+      <button class="start-btn" onclick="startGame()">ゲームスタート ▶</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quizScreen" class="screen hidden">
+    <div class="header">
+      <div class="logo">🌟 GrammarQuest</div>
+      <div class="lives" id="livesDisplay"></div>
+    </div>
+    <div class="score-strip">
+      <div class="stat-card"><div class="stat-label">スコア</div><div class="stat-value accent" id="scoreVal">0</div></div>
+      <div class="stat-card"><div class="stat-label">連続正解</div><div class="stat-value gold" id="streakVal">0</div></div>
+      <div class="stat-card"><div class="stat-label">正解率</div><div class="stat-value green" id="rateVal">—</div></div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-meta"><span id="qNumLabel">問題 1 / 10</span><span id="streakLabel"></span></div>
+      <div class="progress-bg"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+    <div id="questionArea"></div>
+    <div id="optionsArea" class="options"></div>
+    <div id="feedbackArea"></div>
+    <button class="next-btn hidden" id="nextBtn" onclick="nextQuestion()">次の問題へ →</button>
+  </div>
+
+  <!-- GAME OVER -->
+  <div id="gameoverScreen" class="screen hidden">
+    <div class="header"><div class="logo">🌟 GrammarQuest</div></div>
+    <div class="gameover-screen" style="padding:2rem 0">
+      <div class="gameover-emoji">💀</div>
+      <div style="font-size:28px;font-weight:900;">ゲームオーバー</div>
+      <div style="font-size:15px;color:var(--muted)">ライフがなくなりました。もう一度チャレンジ！</div>
+      <div class="result-stats" style="width:100%">
+        <div class="result-stat-row"><span class="result-stat-label">獲得スコア</span><span class="result-stat-val" style="color:var(--accent)" id="goScore">0</span></div>
+        <div class="result-stat-row"><span class="result-stat-label">解いた問題数</span><span class="result-stat-val" id="goQs">0</span></div>
+        <div class="result-stat-row"><span class="result-stat-label">最長連続正解</span><span class="result-stat-val" style="color:#f9ca24" id="goStreak">0</span></div>
+      </div>
+      <div class="result-actions" style="width:100%">
+        <button class="retry-btn" onclick="startGame()">もう一度チャレンジ 🔥</button>
+        <button class="home-btn" onclick="showTitle()">タイトルに戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="resultScreen" class="screen hidden">
+    <div class="header"><div class="logo">🌟 GrammarQuest</div></div>
+    <div class="result-screen">
+      <div class="result-trophy" id="resultTrophy">🏆</div>
+      <div class="result-grade" id="resultGrade">S</div>
+      <div class="result-msg" id="resultMsg"></div>
+      <div class="result-stats" style="width:100%">
+        <div class="result-stat-row"><span class="result-stat-label">最終スコア</span><span class="result-stat-val" style="color:var(--accent)" id="finalScore">0</span></div>
+        <div class="result-stat-row"><span class="result-stat-label">正解数</span><span class="result-stat-val" id="finalCorrect">0 / 10</span></div>
+        <div class="result-stat-row"><span class="result-stat-label">最長連続正解</span><span class="result-stat-val" style="color:#f9ca24" id="finalStreak">0</span></div>
+        <div class="result-stat-row"><span class="result-stat-label">このレベルのベスト</span><span class="result-stat-val" id="finalBest">—</span></div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;width:100%">問題別 結果</div>
+      <div class="detail-list" id="detailList"></div>
+      <div class="result-actions" style="width:100%">
+        <button class="retry-btn" onclick="startGame()">もう一度チャレンジ 🔥</button>
+        <button class="home-btn" onclick="showTitle()">タイトルに戻る 🏠</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================================================================
+// 📝 問題データ — show＋人＋物 / show＋人＋that節
+//    3レベル × 各20問プール → 毎回ランダム10問出題
+// ================================================================
+const LEVELS = [
+  {
+    id:'lv1', icon:'🌱',
+    name:'Level 1 — 基本',
+    desc:'語順を選ぼう（show＋人＋物の基本）',
+    pool:[
+      // ── show＋人＋物（語順・単語選択）──
+      {
+        type:'語順を選ぼう',
+        q:'「私に地図を見せて」を英語にすると？',
+        hint:'show ＋ 人 ＋ 物 の語順',
+        options:['Show me the map.','Show the map me.','Show to me the map.','Me show the map.'],
+        answer:0,
+        explanation:'show＋人（me）＋物（the map）の順番が基本です。',
+        full:'Show me the map.\n（地図を見せてください。）'
+      },
+      {
+        type:'語順を選ぼう',
+        q:'「彼女に写真を見せた」を英語にすると？',
+        hint:'show ＋ 人 ＋ 物 の語順',
+        options:['I showed her a photo.','I showed a photo her.','I showed to her a photo.','I showed a photo to her me.'],
+        answer:0,
+        explanation:'showed＋her（人）＋a photo（物）の語順です。',
+        full:'I showed her a photo.\n（私は彼女に写真を見せた。）'
+      },
+      {
+        type:'語順を選ぼう',
+        q:'「先生は私たちに答えを見せてくれた」を英語にすると？',
+        hint:'show ＋ 人 ＋ 物 の語順',
+        options:['The teacher showed us the answer.','The teacher showed the answer us.','The teacher showed to us the answer.','The teacher showed us to the answer.'],
+        answer:0,
+        explanation:'showed＋us（人）＋the answer（物）の語順です。',
+        full:'The teacher showed us the answer.\n（先生は私たちに答えを見せてくれた。）'
+      },
+      {
+        type:'語順を選ぼう',
+        q:'「彼は私に新しい電話を見せた」を英語にすると？',
+        hint:'show ＋ 人 ＋ 物 の語順',
+        options:['He showed me his new phone.','He showed his new phone me.','He showed to me his new phone.','He me showed his new phone.'],
+        answer:0,
+        explanation:'showed＋me（人）＋his new phone（物）の語順です。',
+        full:'He showed me his new phone.\n（彼は私に新しい電話を見せた。）'
+      },
+      {
+        type:'空欄を埋めよう',
+        q:'Can you show _____ the way to the station?',
+        hint:'「駅への道を私に教えてくれませんか？」\n空欄に入る人称代名詞は？',
+        options:['me','my','I','mine'],
+        answer:0,
+        explanation:'show＋人（me）＋物（the way）の語順。「私に」はmeです。',
+        full:'Can you show me the way to the station?\n（駅への道を教えてもらえますか？）'
+      },
+      {
+        type:'空欄を埋めよう',
+        q:'She showed _____ her new dress.',
+        hint:'「彼女は私たちに新しいドレスを見せた」\n空欄に入る語は？',
+        options:['us','our','we','ours'],
+        answer:0,
+        explanation:'showed＋us（人）＋her new dress（物）。「私たちに」はusです。',
+        full:'She showed us her new dress.\n（彼女は私たちに新しいドレスを見せた。）'
+      },
+      {
+        type:'空欄を埋めよう',
+        q:'Please show _____ your ticket.',
+        hint:'「チケットを私に見せてください」\n空欄に入る語は？',
+        options:['me','him','her','them'],
+        answer:0,
+        explanation:'show＋me（私に）＋your ticket（チケットを）の語順です。',
+        full:'Please show me your ticket.\n（チケットをご提示ください。）'
+      },
+      {
+        type:'空欄を埋めよう',
+        q:'He showed _____ a magic trick.',
+        hint:'「彼は私たちにマジックを見せた」\n空欄に入る語は？',
+        options:['us','him','me','her'],
+        answer:0,
+        explanation:'showed＋us（私たちに）＋a magic trick（マジックを）の語順です。',
+        full:'He showed us a magic trick.\n（彼は私たちにマジックを見せた。）'
+      },
+      {
+        type:'空欄を埋めよう',
+        q:'My father showed _____ how to cook rice.',
+        hint:'「父は私にご飯の炊き方を教えてくれた」\n空欄に入る語は？',
+        options:['me','him','them','us'],
+        answer:0,
+        explanation:'showed＋me（私に）＋how to cook rice（炊き方を）の語順です。',
+        full:'My father showed me how to cook rice.\n（父はご飯の炊き方を教えてくれた。）'
+      },
+      {
+        type:'日本語訳を選ぼう',
+        q:'Show him the document.',
+        hint:'show ＋ 人 ＋ 物 を日本語に訳そう',
+        options:['彼に書類を見せなさい。','書類を彼から見せてもらいなさい。','彼は書類を見た。','書類が彼を見せた。'],
+        answer:0,
+        explanation:'Show＋him（彼に）＋the document（書類を）→「彼に書類を見せなさい」です。',
+        full:'Show him the document.\n（彼に書類を見せなさい。）'
+      },
+      {
+        type:'日本語訳を選ぼう',
+        q:'I showed her my drawing.',
+        hint:'show ＋ 人 ＋ 物 を日本語に訳そう',
+        options:['私は彼女に絵を見せた。','彼女は私に絵を見せた。','私は彼女の絵を描いた。','絵が彼女を見せた。'],
+        answer:0,
+        explanation:'showed＋her（彼女に）＋my drawing（私の絵を）→「私は彼女に絵を見せた」です。',
+        full:'I showed her my drawing.\n（私は彼女に絵を見せた。）'
+      },
+      {
+        type:'日本語訳を選ぼう',
+        q:'Can you show me your ID?',
+        hint:'show ＋ 人 ＋ 物 を日本語に訳そう',
+        options:['身分証を見せていただけますか？','私のIDを見せましょうか？','あなたは私のIDを持っていますか？','私のIDを見せてください。'],
+        answer:0,
+        explanation:'show＋me（私に）＋your ID（あなたのIDを）→「身分証を見せていただけますか？」です。',
+        full:'Can you show me your ID?\n（身分証を見せていただけますか？）'
+      },
+      {
+        type:'日本語訳を選ぼう',
+        q:'She showed them the results.',
+        hint:'show ＋ 人 ＋ 物 を日本語に訳そう',
+        options:['彼女は彼らに結果を見せた。','彼らは彼女に結果を見せた。','彼女は結果を見た。','結果が彼らを見せた。'],
+        answer:0,
+        explanation:'showed＋them（彼らに）＋the results（結果を）→「彼女は彼らに結果を見せた」です。',
+        full:'She showed them the results.\n（彼女は彼らに結果を見せた。）'
+      },
+      // ── show＋人＋that節（基本）──
+      {
+        type:'that節を選ぼう',
+        q:'He showed me _____ he was sorry.',
+        hint:'「彼は私に謝っているということを示した」\nthat節のthatを選ぼう',
+        options:['that','what','which','how'],
+        answer:0,
+        explanation:'show＋人＋that節は「（人）に〜だということを示す」という意味です。',
+        full:'He showed me that he was sorry.\n（彼は私に申し訳なく思っていることを示した。）'
+      },
+      {
+        type:'that節を選ぼう',
+        q:'She showed us _____ she could do it.',
+        hint:'「彼女は私たちにそれができることを示した」\nthat節のthatを選ぼう',
+        options:['that','what','which','whose'],
+        answer:0,
+        explanation:'show＋人＋that節。thatの後に主語＋動詞が続きます。',
+        full:'She showed us that she could do it.\n（彼女は私たちにそれができることを示した。）'
+      },
+      {
+        type:'that節を選ぼう',
+        q:'The test showed them _____ the plan worked.',
+        hint:'「テストは彼らに計画がうまくいったことを示した」\nthat節のthatを選ぼう',
+        options:['that','what','how','which'],
+        answer:0,
+        explanation:'show＋them＋that節。「〜ということを示した」の意味です。',
+        full:'The test showed them that the plan worked.\n（テストは彼らに計画がうまくいったことを示した。）'
+      },
+      {
+        type:'日本語訳を選ぼう',
+        q:'She showed me that she was happy.',
+        hint:'show ＋ 人 ＋ that節 を日本語に訳そう',
+        options:['彼女は私に幸せだということを示した。','彼女は私に幸せを見せた。','彼女は私に幸せを教えた。','私は彼女が幸せなことを知った。'],
+        answer:0,
+        explanation:'show＋me＋that節→「私に〜だということを示した」です。',
+        full:'She showed me that she was happy.\n（彼女は私に幸せだということを示した。）'
+      },
+      {
+        type:'日本語訳を選ぼう',
+        q:'He showed them that hard work pays off.',
+        hint:'show ＋ 人 ＋ that節 を日本語に訳そう',
+        options:['彼は彼らに努力が報われることを示した。','彼は彼らに仕事を見せた。','彼らは努力が大切だと知った。','努力が彼らを見せた。'],
+        answer:0,
+        explanation:'showed＋them＋that節→「彼らに〜ということを示した」です。',
+        full:'He showed them that hard work pays off.\n（彼は彼らに努力は報われることを示した。）'
+      },
+      {
+        type:'空欄を埋めよう',
+        q:'The data showed us _____ the product was popular.',
+        hint:'「データは私たちにその製品が人気だということを示した」\nthat節を導く語は？',
+        options:['that','what','which','how'],
+        answer:0,
+        explanation:'show＋us＋that節。thatの後に「主語＋動詞」が来ます。',
+        full:'The data showed us that the product was popular.\n（データは私たちにその製品が人気だと示した。）'
+      },
+      {
+        type:'空欄を埋めよう',
+        q:'He showed me _____ he loved her.',
+        hint:'「彼は私に彼女を愛していることを示した」\nthat節を導く語は？',
+        options:['that','what','who','where'],
+        answer:0,
+        explanation:'show＋me＋that節。「〜ということを示した」の意味です。',
+        full:'He showed me that he loved her.\n（彼は私に彼女を愛していることを示した。）'
+      },
+    ]
+  },
+  {
+    id:'lv2', icon:'🌿',
+    name:'Level 2 — 応用',
+    desc:'show＋人＋物・that節の使い分けに挑戦！',
+    pool:[
+      {
+        type:'正しい語順を選ぼう',
+        q:'「彼女は私に新しいアプリの使い方を見せてくれた」',
+        hint:'show ＋ 人 ＋ 物（how to〜）の形',
+        options:['She showed me how to use the new app.','She showed how to use the new app me.','She showed to me how to use the new app.','She showed me to use the new app how.'],
+        answer:0,
+        explanation:'show＋me（人）＋how to use（物）の語順。how to〜は物の位置に来ます。',
+        full:'She showed me how to use the new app.\n（彼女は私に新しいアプリの使い方を見せてくれた。）'
+      },
+      {
+        type:'正しい語順を選ぼう',
+        q:'「コーチは選手たちに正しいフォームを見せた」',
+        hint:'show ＋ 人 ＋ 物 の語順',
+        options:['The coach showed the players the correct form.','The coach showed the correct form the players.','The coach showed to the players the correct form.','The players showed the coach the correct form.'],
+        answer:0,
+        explanation:'showed＋the players（人）＋the correct form（物）の語順です。',
+        full:'The coach showed the players the correct form.\n（コーチは選手たちに正しいフォームを見せた。）'
+      },
+      {
+        type:'空欄を埋めよう',
+        q:'The experiment showed the scientists _____ the chemical reaction worked.',
+        hint:'「実験は科学者たちに化学反応がうまくいったことを示した」\n空欄に入る語は？',
+        options:['that','what','which','whose'],
+        answer:0,
+        explanation:'show＋the scientists（人）＋that節。「〜ということを示した」の意味です。',
+        full:'The experiment showed the scientists that the chemical reaction worked.\n（実験は科学者たちに化学反応が機能することを示した。）'
+      },
+      {
+        type:'空欄を埋めよう',
+        q:'Her actions showed everyone _____ she truly cared.',
+        hint:'「彼女の行動はみんなに彼女が本当に気にかけていることを示した」',
+        options:['that','what','how','which'],
+        answer:0,
+        explanation:'show＋everyone＋that節。her actionsが主語、「〜ということを示した」の意味。',
+        full:'Her actions showed everyone that she truly cared.\n（彼女の行動はみんなに彼女が本当に気にかけていることを示した。）'
+      },
+      {
+        type:'文意に合う選択肢を選ぼう',
+        q:'「私に書き方を教えてください」を英語にすると？\n（show を使って）',
+        hint:'show ＋ 人 ＋ 物（how to〜）の形',
+        options:['Please show me how to write it.','Please show how to write it me.','Please show me to write it.','Please show me that you write it.'],
+        answer:0,
+        explanation:'show＋me（人）＋how to write it（物）の語順。how to〜は物の位置です。',
+        full:'Please show me how to write it.\n（書き方を見せてください。）'
+      },
+      {
+        type:'文意に合う選択肢を選ぼう',
+        q:'「結果は私たちにその方法が正しかったことを示した」を英語にすると？',
+        hint:'show ＋ 人 ＋ that節 の形',
+        options:['The results showed us that the method was correct.','The results showed us what the method was correct.','The results showed us which the method was correct.','The results showed to us that the method was correct.'],
+        answer:0,
+        explanation:'show＋us＋that節の形。toを入れるのは誤りです（show＋人＋物の形ではtoは不要）。',
+        full:'The results showed us that the method was correct.\n（結果は私たちにその方法が正しかったことを示した。）'
+      },
+      {
+        type:'誤りを選ぼう',
+        q:'次の文の誤りはどこ？\n"She showed to him her ID."',
+        hint:'show＋人＋物のときにtoは要る？',
+        options:['to him → him（toは不要）','showed → show','her ID → ID','She → Her'],
+        answer:0,
+        explanation:'show＋人＋物の構文ではtoは不要。「She showed him her ID.」が正しい形です。',
+        full:'She showed him her ID.\n（彼女は彼に身分証を見せた。）'
+      },
+      {
+        type:'誤りを選ぼう',
+        q:'次の文の誤りはどこ？\n"He showed me what he was honest."',
+        hint:'「正直だ」という事実を示す節にはどの接続詞？',
+        options:['what → that','showed → show','me → I','honest → honesty'],
+        answer:0,
+        explanation:'事実・内容を示すthat節ではwhatではなくthatを使います。「He showed me that he was honest.」が正しい形です。',
+        full:'He showed me that he was honest.\n（彼は私に自分が正直であることを示した。）'
+      },
+      {
+        type:'日本語訳を選ぼう',
+        q:'She showed him how to bake a cake.',
+        hint:'show ＋ 人 ＋ 物（how to〜）を日本語に',
+        options:['彼女は彼にケーキの焼き方を見せた。','彼女は彼にケーキを焼いた。','彼は彼女にケーキの焼き方を見せた。','彼女はケーキを焼く方法が分かった。'],
+        answer:0,
+        explanation:'show＋him（人）＋how to bake a cake（物）→「彼にケーキの焼き方を見せた」',
+        full:'She showed him how to bake a cake.\n（彼女は彼にケーキの焼き方を見せた。）'
+      },
+      {
+        type:'日本語訳を選ぼう',
+        q:'The survey showed researchers that people preferred option A.',
+        hint:'show ＋ 人 ＋ that節 を日本語に',
+        options:['調査は研究者たちに人々が選択肢Aを好むことを示した。','研究者は調査で選択肢Aを好んだ。','調査は選択肢Aが人気だと研究者に聞いた。','研究者たちは調査を見せた。'],
+        answer:0,
+        explanation:'showed＋researchers（人）＋that節→「研究者たちに〜ということを示した」',
+        full:'The survey showed researchers that people preferred option A.\n（調査は研究者たちに人々が選択肢Aを好むことを示した。）'
+      },
+      {
+        type:'空欄を埋めよう',
+        q:'The guide showed _____ around the museum.',
+        hint:'「ガイドは私たちに博物館を案内した」\n空欄に入る語は？',
+        options:['us','our','we','ours'],
+        answer:0,
+        explanation:'showed＋us（人）＋around the museum（物のように機能する副詞句）。「私たちに案内した」はusです。',
+        full:'The guide showed us around the museum.\n（ガイドは私たちに博物館を案内した。）'
+      },
+      {
+        type:'文意に合う選択肢を選ぼう',
+        q:'「彼は私に彼の絵を見せた」の正しい英文は？',
+        hint:'show ＋ 人 ＋ 物 の語順',
+        options:['He showed me his painting.','He showed his painting to me.','He showed me to his painting.','He showed me of his painting.'],
+        answer:0,
+        explanation:'show＋me（人）＋his painting（物）の基本語順が自然です。「to me」も文法的に可能ですが、この文型ではtoなしが基本形です。',
+        full:'He showed me his painting.\n（彼は私に彼の絵を見せた。）'
+      },
+      {
+        type:'正しい語順を選ぼう',
+        q:'「その写真は世界に戦争の悲惨さを示した」',
+        hint:'show ＋ 人（the world）＋ that節 の形',
+        options:['The photo showed the world that war was terrible.','The photo showed that war was terrible the world.','The photo showed the world what war was terrible.','The photo showed to the world that war was terrible.'],
+        answer:0,
+        explanation:'showed＋the world（人）＋that節。worldには「世界の人々」のニュアンスがあり人の位置に使えます。',
+        full:'The photo showed the world that war was terrible.\n（その写真は世界に戦争の悲惨さを示した。）'
+      },
+      {
+        type:'誤りを選ぼう',
+        q:'次の文の誤りはどこ？\n"Can you show the menu me?"',
+        hint:'show＋人＋物の語順に注意',
+        options:['the menu me → me the menu','Can → Could','show → showed','you → I'],
+        answer:0,
+        explanation:'show＋人＋物の語順なので「show me the menu」が正しい。物と人が逆になっています。',
+        full:'Can you show me the menu?\n（メニューを見せていただけますか？）'
+      },
+      {
+        type:'空欄を埋めよう',
+        q:'The results showed us that our efforts _____ not wasted.',
+        hint:'「結果は私たちに努力が無駄でなかったことを示した」\n空欄に入る助動詞は？',
+        options:['were','was','are','have'],
+        answer:0,
+        explanation:'that節内はour efforts（複数）が主語なのでwereが正解。',
+        full:'The results showed us that our efforts were not wasted.\n（結果は私たちの努力が無駄でなかったことを示した。）'
+      },
+      {
+        type:'日本語訳を選ぼう',
+        q:'My mom showed me that kindness matters.',
+        hint:'show ＋ 人 ＋ that節 を日本語に',
+        options:['母は私に優しさが大切だということを示してくれた。','母は私に優しさを見せた。','私は母に優しさを教えた。','優しさが私の母を見せた。'],
+        answer:0,
+        explanation:'showed＋me（人）＋that kindness matters（that節）→「私に優しさが大切だということを示してくれた」',
+        full:'My mom showed me that kindness matters.\n（母は私に優しさが大切だということを教えてくれた。）'
+      },
+      {
+        type:'文意に合う選択肢を選ぼう',
+        q:'「彼らは私に正しい方向を教えてくれた」を英語にすると？',
+        hint:'show ＋ 人 ＋ 物 の語順',
+        options:['They showed me the right direction.','They showed the right direction me.','They showed me to the right direction.','They showed me of the right direction.'],
+        answer:0,
+        explanation:'show＋me（人）＋the right direction（物）の語順が正しい形です。',
+        full:'They showed me the right direction.\n（彼らは私に正しい方向を教えてくれた。）'
+      },
+      {
+        type:'誤りを選ぼう',
+        q:'次の文の誤りはどこ？\n"The study showed the doctors which the drug was safe."',
+        hint:'「薬が安全だという事実」を示すにはどの接続詞？',
+        options:['which → that','showed → show','the doctors → doctors','safe → safely'],
+        answer:0,
+        explanation:'事実・内容を示すthat節ではwhichではなくthatを使います。',
+        full:'The study showed the doctors that the drug was safe.\n（研究は医師たちにその薬が安全であることを示した。）'
+      },
+      {
+        type:'空欄を埋めよう',
+        q:'He showed _____ a shortcut to the park.',
+        hint:'「彼は私たちに公園への近道を教えてくれた」\n空欄に入る語は？',
+        options:['us','our','we','them'],
+        answer:0,
+        explanation:'showed＋us（人）＋a shortcut（物）の語順。「私たちに」はusです。',
+        full:'He showed us a shortcut to the park.\n（彼は私たちに公園への近道を教えてくれた。）'
+      },
+      {
+        type:'日本語訳を選ぼう',
+        q:'She showed the class that teamwork is important.',
+        hint:'show ＋ 人（the class）＋ that節 を日本語に',
+        options:['彼女はクラスにチームワークが大切だということを示した。','クラスは彼女にチームワークを教えた。','彼女はクラスでチームワークを見た。','チームワークが彼女のクラスを見せた。'],
+        answer:0,
+        explanation:'showed＋the class（人）＋that節→「クラスにチームワークが大切だということを示した」',
+        full:'She showed the class that teamwork is important.\n（彼女はクラスにチームワークが大切だということを示した。）'
+      },
+    ]
+  },
+  {
+    id:'lv3', icon:'🔥',
+    name:'Level 3 — 超難問',
+    desc:'誤り訂正・文意判断・show vs tell に挑め！',
+    pool:[
+      {
+        type:'誤り訂正',
+        q:'"He showed to me the receipt."\n（誤りはどこ？）',
+        hint:'show＋人＋物のときtoは必要？',
+        options:['to me → me（toは不要）','showed → show','the receipt → receipt','He → Him'],
+        answer:0,
+        explanation:'show＋人＋物の構文ではtoは不要。「He showed me the receipt.」が正しい形。ただし「show the receipt to me」という形もあります。',
+        full:'He showed me the receipt.\n（彼は私にレシートを見せた。）'
+      },
+      {
+        type:'誤り訂正',
+        q:'"The data showed us what the theory was correct."\n（誤りはどこ？）',
+        hint:'「理論が正しい」という事実・内容を示す接続詞は？',
+        options:['what → that','showed → show','us → we','correct → correctly'],
+        answer:0,
+        explanation:'内容・事実を示すthat節にはthatを使います。whatは「〜のこと（名詞節）」で用法が違います。',
+        full:'The data showed us that the theory was correct.\n（データは私たちに理論が正しいことを示した。）'
+      },
+      {
+        type:'誤り訂正',
+        q:'"She showed him her ID card him."\n（誤りはどこ？）',
+        hint:'himが重複している場所に注目',
+        options:['him（末尾）を削除','showed → show','her → his','ID card → IDcard'],
+        answer:0,
+        explanation:'show＋him（人）＋her ID card（物）の語順なので末尾のhimは不要です。',
+        full:'She showed him her ID card.\n（彼女は彼に身分証を見せた。）'
+      },
+      {
+        type:'誤り訂正',
+        q:'"Can you show me that use this app?"\n（誤りはどこ？）',
+        hint:'「使い方を見せて」は how to〜 の形',
+        options:['that use → how to use','Can → Could','show → tell','me → I'],
+        answer:0,
+        explanation:'「使い方を見せて」はshow＋me＋how to use〜の形。「that use」は文法的に誤りです。',
+        full:'Can you show me how to use this app?\n（このアプリの使い方を教えてもらえますか？）'
+      },
+      {
+        type:'show vs tell',
+        q:'「私に道を教えてください」に最も自然な英語は？',
+        hint:'showは「実際に見せる」、tellは「言葉で伝える」',
+        options:['Please show me the way.','Please tell me the way.','Please show the way me.','Please show me to the way.'],
+        answer:0,
+        explanation:'道案内で「実際に連れて行く・見せる」ニュアンスならshow me the way。言葉で説明するならtell me the way。ここではshowの使い方を学ぶので正解はshow me the wayです。',
+        full:'Please show me the way.\n（道を見せてください。）'
+      },
+      {
+        type:'show vs tell',
+        q:'「その証拠は裁判官にその男が無実であることを示した」\n最も自然な動詞は？',
+        hint:'証拠が事実を「示す」のはshow、言葉で「言う」のはtell',
+        options:['The evidence showed the judge that the man was innocent.','The evidence told the judge that the man was innocent.','The evidence showed the judge what the man was innocent.','The evidence showed to the judge that the man was innocent.'],
+        answer:0,
+        explanation:'証拠や事実が何かを「示す」のはshowが自然。tellは人が言葉で伝えるときに使います。また事実を示すのでthat節が正しい形です。',
+        full:'The evidence showed the judge that the man was innocent.\n（証拠は裁判官にその男が無実であることを示した。）'
+      },
+      {
+        type:'正しい文を選ぼう',
+        q:'「彼は私にダンスの踊り方を見せてくれた」を英語にすると？',
+        hint:'show ＋ 人 ＋ how to〜 の形',
+        options:['He showed me how to dance.','He showed me to dance how.','He showed me that dancing.','He showed how dance to me.'],
+        answer:0,
+        explanation:'show＋me（人）＋how to dance（物）の語順が正しい形です。',
+        full:'He showed me how to dance.\n（彼は私にダンスの踊り方を見せてくれた。）'
+      },
+      {
+        type:'正しい文を選ぼう',
+        q:'「彼女の成功は私たちに努力すれば夢は叶うことを示した」を英語にすると？',
+        hint:'show ＋ 人 ＋ that節 の形',
+        options:['Her success showed us that dreams come true if you work hard.','Her success showed us what dreams come true if you work hard.','Her success showed us dreams come true if you work hard.','Her success showed to us that dreams come true if you work hard.'],
+        answer:0,
+        explanation:'show＋us（人）＋that節。事実・内容を示すのでthatが必要です。toは不要。',
+        full:'Her success showed us that dreams come true if you work hard.\n（彼女の成功は私たちに努力すれば夢は叶うことを示した。）'
+      },
+      {
+        type:'ひっかけ問題',
+        q:'次のうち意味が異なる文はどれ？',
+        hint:'show＋人＋物 と show＋物＋to＋人 の書き換えに注意',
+        options:[
+          'She showed me the letter. → She showed the letter to me. （同じ意味）',
+          'She showed me the letter. → She showed the letter me. （同じ意味）',
+          'She showed me the letter. → She showed the letter to me. （同じ意味）',
+          'She showed me the letter. → She showed me the letter. （同じ意味）'
+        ],
+        answer:1,
+        explanation:'show＋人＋物 は show＋物＋to＋人 に書き換え可能。「showed the letter me」のように to なしで物を前に出す形は誤りです。',
+        full:'She showed me the letter. = She showed the letter to me.\n（彼女は私に手紙を見せた。）'
+      },
+      {
+        type:'ひっかけ問題',
+        q:'次の文のうち正しいものはどれ？',
+        hint:'show＋人＋that節 の形に注目',
+        options:[
+          'The results showed them that the vaccine was effective.',
+          'The results showed them what the vaccine was effective.',
+          'The results showed them which the vaccine was effective.',
+          'The results showed them how the vaccine was effective.'
+        ],
+        answer:0,
+        explanation:'事実・内容（ワクチンが有効だという事実）を示す接続詞はthat。what/which/howはそれぞれ異なる意味になります。',
+        full:'The results showed them that the vaccine was effective.\n（結果は彼らにワクチンが有効であることを示した。）'
+      },
+      {
+        type:'文意判断',
+        q:'「彼はチームに新しい戦略を紹介した」を英語にすると？\n（show を使って）',
+        hint:'show ＋ 人 ＋ 物 の形',
+        options:['He showed the team a new strategy.','He showed a new strategy the team.','He showed to the team a new strategy.','He showed the team to a new strategy.'],
+        answer:0,
+        explanation:'showed＋the team（人）＋a new strategy（物）の語順が正しい形です。',
+        full:'He showed the team a new strategy.\n（彼はチームに新しい戦略を見せた。）'
+      },
+      {
+        type:'文意判断',
+        q:'次のうち「その研究は科学者たちに気候変動が深刻であることを示した」の正しい英文は？',
+        hint:'show ＋ 人 ＋ that節 の形',
+        options:[
+          'The study showed the scientists that climate change is serious.',
+          'The study showed the scientists what climate change is serious.',
+          'The study showed to the scientists that climate change is serious.',
+          'The study showed the scientists climate change is serious.'
+        ],
+        answer:0,
+        explanation:'show＋the scientists（人）＋that節。事実を示すthatが必要です。toは不要、thatを省略する場合もありますが、ここではthatありが最も明確です。',
+        full:'The study showed the scientists that climate change is serious.\n（研究は科学者たちに気候変動が深刻であることを示した。）'
+      },
+      {
+        type:'誤り訂正',
+        q:'"She showed me to how swim."\n（誤りはどこ？）',
+        hint:'how to〜の語順に注意',
+        options:['to how swim → how to swim','showed → show','me → I','She → Her'],
+        answer:0,
+        explanation:'「泳ぎ方」はhow to swim。「to how swim」は語順が間違っています。',
+        full:'She showed me how to swim.\n（彼女は私に泳ぎ方を見せてくれた。）'
+      },
+      {
+        type:'show vs tell',
+        q:'「彼女は私に彼が本当に優しいということを行動で示した」\n最も自然な動詞は？',
+        hint:'言葉ではなく行動で「示す」のはshow',
+        options:[
+          'Her actions showed me that he was truly kind.',
+          'Her actions told me that he was truly kind.',
+          'Her actions showed me what he was truly kind.',
+          'Her actions showed to me that he was truly kind.'
+        ],
+        answer:0,
+        explanation:'行動（actions）が何かを「示す」はshowが最も自然。tellは人が言葉で伝えるときに使います。事実を示すのでthat節の形が正しいです。',
+        full:'Her actions showed me that he was truly kind.\n（彼女の行動は彼が本当に優しいことを私に示した。）'
+      },
+      {
+        type:'ひっかけ問題',
+        q:'次の文のうち正しいものはどれ？',
+        hint:'show＋人＋物 の補語に何が使えるか考えよう',
+        options:[
+          'Can you show me where the exit is?',
+          'Can you show me that where the exit is?',
+          'Can you show me to where the exit is?',
+          'Can you show the exit me?'
+        ],
+        answer:0,
+        explanation:'show＋me（人）＋where節（物として機能する間接疑問文）の形。thatは不要、toも不要、語順も正しくする必要があります。',
+        full:'Can you show me where the exit is?\n（出口がどこか教えていただけますか？）'
+      },
+      {
+        type:'文意判断',
+        q:'「彼女は私に彼女のパスポートを見せた」の正しい英文は？',
+        hint:'show ＋ 人 ＋ 物 の語順',
+        options:[
+          'She showed me her passport.',
+          'She showed her passport me.',
+          'She showed me to her passport.',
+          'She showed me of her passport.'
+        ],
+        answer:0,
+        explanation:'show＋me（人）＋her passport（物）の語順が正しい形です。toもofも不要です。',
+        full:'She showed me her passport.\n（彼女は私にパスポートを見せた。）'
+      },
+      {
+        type:'誤り訂正',
+        q:'"The news showed us what the company had failed."\n（誤りはどこ？）',
+        hint:'「会社が失敗した」という事実・内容を示すにはどの接続詞？',
+        options:['what → that','showed → show','us → we','failed → fail'],
+        answer:0,
+        explanation:'事実・内容を示すthat節にはthatを使います。whatは「〜のこと（名詞節）」で意味が変わります。',
+        full:'The news showed us that the company had failed.\n（ニュースは私たちにその会社が失敗したことを示した。）'
+      },
+      {
+        type:'正しい文を選ぼう',
+        q:'「彼は私たちにその問題の解き方を見せた」を英語にすると？',
+        hint:'show ＋ 人 ＋ how to〜 の形',
+        options:[
+          'He showed us how to solve the problem.',
+          'He showed us to solve the problem how.',
+          'He showed us that solve the problem.',
+          'He showed how to solve the problem us.'
+        ],
+        answer:0,
+        explanation:'show＋us（人）＋how to solve the problem（物）の語順が正しい形です。',
+        full:'He showed us how to solve the problem.\n（彼は私たちに問題の解き方を見せた。）'
+      },
+      {
+        type:'ひっかけ問題',
+        q:'次の文のうち意味が最も近いものはどれ？\n"She proved to us that she was capable."',
+        hint:'proveとshowはどちらも「示す」の意味を持つ',
+        options:[
+          'She showed us that she was capable.',
+          'She showed us what she was capable.',
+          'She showed us she capable.',
+          'She showed to us that she was capable.'
+        ],
+        answer:0,
+        explanation:'prove＋人＋that節 ≒ show＋人＋that節。どちらも「〜ということを示す・証明する」の意味です。',
+        full:'She showed us that she was capable. ≒ She proved to us that she was capable.\n（彼女は私たちに自分が有能であることを示した。）'
+      },
+      {
+        type:'文意判断',
+        q:'「地図は旅行者たちに最短ルートを示した」の正しい英文は？',
+        hint:'show ＋ 人（travelers）＋ 物 の語順',
+        options:[
+          'The map showed the travelers the shortest route.',
+          'The map showed the shortest route the travelers.',
+          'The map showed to the travelers the shortest route.',
+          'The map showed the travelers to the shortest route.'
+        ],
+        answer:0,
+        explanation:'showed＋the travelers（人）＋the shortest route（物）の語順が正しい形です。',
+        full:'The map showed the travelers the shortest route.\n（地図は旅行者たちに最短ルートを示した。）'
+      },
+    ]
+  }
+];
+
+// ================================================================
+// ゲームロジック
+// ================================================================
+const LABELS=['A','B','C','D'];
+const QUESTIONS_PER_GAME=10;
+let lives=3,maxLives=3,score=0,streak=0,maxStreak=0;
+let current=0,answered=false,results=[],questions=[];
+let selectedLevel=0;
+
+function getBest(id){return parseInt(localStorage.getItem('gq_show_'+id)||'0');}
+function setBest(id,v){localStorage.setItem('gq_show_'+id,v);}
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function buildLevelGrid(){
+  const g=document.getElementById('levelGrid');
+  g.innerHTML='';
+  LEVELS.forEach((lv,idx)=>{
+    const best=getBest(lv.id);
+    const btn=document.createElement('button');
+    btn.className='level-btn'+(idx===selectedLevel?' active':'');
+    btn.innerHTML=`<span class="level-icon">${lv.icon}</span><div class="level-info"><div class="level-name">${lv.name}</div><div class="level-desc">${lv.desc}</div></div><span class="level-best">${best>0?best+'pt':'—'}</span>`;
+    btn.onclick=()=>{selectedLevel=idx;document.querySelectorAll('.level-btn').forEach((b,i)=>b.classList.toggle('active',i===idx));};
+    g.appendChild(btn);
+  });
+}
+
+function setLives(n){
+  maxLives=n;
+  document.querySelectorAll('.diff-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('d'+n).classList.add('active');
+}
+
+function show(id){
+  ['titleScreen','quizScreen','gameoverScreen','resultScreen'].forEach(s=>document.getElementById(s).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function showTitle(){buildLevelGrid();show('titleScreen');}
+
+function startGame(){
+  lives=maxLives;score=0;streak=0;maxStreak=0;current=0;answered=false;results=[];
+  questions=shuffle(LEVELS[selectedLevel].pool).slice(0,QUESTIONS_PER_GAME);
+  show('quizScreen');renderLives();renderQuestion();
+}
+
+function renderLives(){
+  const d=document.getElementById('livesDisplay');
+  d.innerHTML='';
+  for(let i=0;i<maxLives;i++){const h=document.createElement('span');h.className='heart'+(i>=lives?' lost':'');h.textContent='❤️';d.appendChild(h);}
+}
+
+function renderQuestion(){
+  const q=questions[current];
+  const total=questions.length;
+  document.getElementById('qNumLabel').textContent=`問題 ${current+1} / ${total}`;
+  document.getElementById('progressFill').style.width=(current/total*100)+'%';
+  document.getElementById('scoreVal').textContent=score;
+  document.getElementById('streakVal').textContent=streak;
+  const rate=current===0?'—':Math.round(results.filter(Boolean).length/current*100)+'%';
+  document.getElementById('rateVal').textContent=rate;
+  document.getElementById('streakLabel').innerHTML=streak>=2?`<span class="streak-badge">🔥 ${streak}連続！</span>`:'';
+
+  document.getElementById('questionArea').innerHTML=`
+    <div class="question-card">
+      <div class="q-type">${q.type}</div>
+      <div class="q-text">${q.q.replace('_____','<span class="blank">　　　　</span>').replace(/\n/g,'<br>')}</div>
+      <div class="q-hint">${q.hint.replace(/\n/g,'<br>')}</div>
+      <div class="q-formula">show ＋ 人 ＋ 物 ／ show ＋ 人 ＋ that節</div>
+    </div>`;
+
+  const oa=document.getElementById('optionsArea');
+  oa.innerHTML='';
+  const indices=shuffle([0,1,2,3]);
+  indices.forEach((origIdx,pos)=>{
+    const btn=document.createElement('button');
+    btn.className='option-btn';
+    btn.innerHTML=`<span class="option-letter">${LABELS[pos]}</span>${q.options[origIdx]}<span class="check-icon"></span>`;
+    btn.onclick=()=>selectAnswer(origIdx,btn,q,indices);
+    oa.appendChild(btn);
+  });
+
+  document.getElementById('feedbackArea').innerHTML='';
+  document.getElementById('nextBtn').classList.add('hidden');
+  answered=false;
+}
+
+function selectAnswer(origIdx,clickedBtn,q,indices){
+  if(answered)return;
+  answered=true;
+  const correct=origIdx===q.answer;
+  document.querySelectorAll('.option-btn').forEach((b,pos)=>{
+    b.disabled=true;
+    if(indices[pos]===q.answer){b.classList.add('correct');b.querySelector('.check-icon').textContent='✓';}
+  });
+  if(!correct){clickedBtn.classList.add('wrong');clickedBtn.querySelector('.check-icon').textContent='✗';}
+
+  if(correct){
+    const bonus=streak>=2?Math.min(streak*10,50):0;
+    const pts=100+bonus;
+    score+=pts;streak++;maxStreak=Math.max(maxStreak,streak);
+    results.push(true);
+    showBurst(pts,bonus>0?`+${bonus}ボーナス!`:'');
+    document.getElementById('scoreVal').textContent=score;
+    document.getElementById('streakVal').textContent=streak;
+    if(streak>=2)document.getElementById('streakLabel').innerHTML=`<span class="streak-badge">🔥 ${streak}連続！</span>`;
+  } else {
+    streak=0;lives--;
+    results.push(false);
+    document.getElementById('streakVal').textContent='0';
+    document.getElementById('streakLabel').innerHTML='';
+    renderLives();
+  }
+
+  document.getElementById('feedbackArea').innerHTML=`
+    <div class="feedback ${correct?'correct':'wrong'}">
+      <div class="feedback-head">${correct?'🎉 正解！':'😢 不正解…'}</div>
+      <div>${q.explanation}</div>
+      <div class="feedback-full">📌 ${q.full.replace(/\n/g,'<br>')}</div>
+    </div>`;
+
+  if(lives<=0){setTimeout(showGameOver,1500);}
+  else{
+    const nb=document.getElementById('nextBtn');
+    nb.classList.remove('hidden');
+    nb.textContent=current+1>=questions.length?'結果を見る 🏆':'次の問題へ →';
+  }
+}
+
+function showBurst(pts,extra){
+  const el=document.createElement('div');
+  el.className='points-burst';
+  el.textContent='+'+pts+'pt '+extra;
+  el.style.left=(Math.random()*40+30)+'%';
+  el.style.top='40%';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),800);
+}
+
+function nextQuestion(){
+  current++;
+  if(current>=questions.length)showResult();
+  else renderQuestion();
+}
+
+function showGameOver(){
+  document.getElementById('goScore').textContent=score+'pt';
+  document.getElementById('goQs').textContent=current+1;
+  document.getElementById('goStreak').textContent=maxStreak;
+  show('gameoverScreen');
+}
+
+function showResult(){
+  const correct=results.filter(Boolean).length;
+  const pct=correct/questions.length;
+  let grade,trophy,msg;
+  if(pct===1)      {grade='S';trophy='🏆';msg='完璧！全問正解！\nshow＋人＋物・that節を完全マスター！';}
+  else if(pct>=0.8){grade='A';trophy='🥇';msg='素晴らしい！\nあと少しで完璧です！';}
+  else if(pct>=0.6){grade='B';trophy='🥈';msg='よく頑張りました！\nもう一度チャレンジしよう！';}
+  else             {grade='C';trophy='🥉';msg='解説をよく読んで復習しよう！\nもう一度チャレンジ！';}
+
+  const colors={S:'#f9ca24',A:'#2ed573',B:'#7c5cfc',C:'#fc5c7d'};
+  const lid=LEVELS[selectedLevel].id;
+  const prev=getBest(lid);
+  if(score>prev)setBest(lid,score);
+
+  document.getElementById('resultTrophy').textContent=trophy;
+  document.getElementById('resultGrade').textContent=grade;
+  document.getElementById('resultGrade').style.color=colors[grade];
+  document.getElementById('resultMsg').textContent=msg;
+  document.getElementById('finalScore').textContent=score+'pt';
+  document.getElementById('finalCorrect').textContent=correct+' / '+questions.length;
+  document.getElementById('finalStreak').textContent=maxStreak;
+  document.getElementById('finalBest').textContent=score>prev?'🎉 更新！'+score+'pt':prev+'pt';
+
+  const dl=document.getElementById('detailList');
+  dl.innerHTML='';
+  questions.forEach((q,i)=>{
+    const ok=results[i];
+    const item=document.createElement('div');
+    item.className='detail-item';
+    item.innerHTML=`<span class="detail-mark">${ok?'✅':'❌'}</span><div class="detail-info"><div class="detail-q">Q${i+1}: ${q.q.replace('_____','…').split('\n')[0]}</div><div class="detail-ans">✔ ${q.options[q.answer]}</div></div>`;
+    dl.appendChild(item);
+  });
+  show('resultScreen');
+}
+
+showTitle();
+</script>
+</body>
+</html>
